@@ -17,8 +17,6 @@ const STEPS=[
   {key:'steer', kind:'axis',   prompt:'Turn the wheel to the right, about a quarter turn, and hold it.'},
   {key:'thr',   kind:'pedal',  prompt:'Press the throttle all the way down and hold it.'},
   {key:'brk',   kind:'pedal',  prompt:'Press the brake all the way down and hold it.'},
-  {key:'up',    kind:'button', prompt:'Pull the upshift paddle (right).'},
-  {key:'down',  kind:'button', prompt:'Pull the downshift paddle (left).'},
 ];
 function parse(str){ try{ const b=JSON.parse(str||''); return b&&b.steer?b:null; }catch(e){ return null; } }
 function axisVal(pad,i){ const a=pad&&pad.axes&&pad.axes[i]; return typeof a==='number'?a:0; }

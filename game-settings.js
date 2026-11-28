@@ -6,35 +6,30 @@
    session. */
 (function(root,factory){const api=factory(root);if(typeof module==='object')module.exports=api;else root.GameSettings=api;})(typeof globalThis!=='undefined'?globalThis:this,function(root){
 'use strict';
-const KEY='f1sim.settings.v1';
+const KEY='f1sim.settings.v2';
 const DEFAULTS={
   // driving
-  physics:'sim',          // 'sim' (full vehicle model) or 'arcade' (the old car)
-  tc:1,                   // traction control: 0 off, 1 low, 2 high
-  abs:true,
-  stability:false,
-  autoGears:true,
-  steerAssist:true,       // speed-sensitive steering for pads and keys
-  steerLinearity:1.35,    // analog stick curve: 1 linear, higher = calmer centre
-  steerSpeed:1.0,         // keyboard steering speed multiplier
-  brakeBias:58,           // % at the front
-  // controller
+  aids:true,              // steering aids (T on track)
+  steerSpeed:1.0,         // keyboard: how quickly a key winds the lock on
+  steerReturn:1.0,        // keyboard: how quickly it comes back to centre
+  steerCalm:0.34,         // keyboard: how much calmer the steering is at top speed
+  ffb:true,               // force feedback (rumble)
+  ffbStrength:0.8,
+  // controller and wheel
   controller:true,
   inputDevice:'auto',     // 'auto' | 'gamepad' | 'wheel'
   wheelBind:'',           // JSON: which device, axes and buttons are the wheel
   wheelRotation:900,      // degrees lock-to-lock of the physical wheel
-  wheelLock:360,          // degrees lock-to-lock the car's own wheel uses
-  pedalCurve:1.0,         // 1 linear; above 1 softer at the top of the travel
-  deadzone:0.08,
-  vibration:true,
+  pedalCurve:1.0,
+  deadzone:0.12,
   // camera
-  camera:'cockpit',       // which view a session starts in
-  fov:0,                  // degrees added to every in-car view
-  headMotion:1.0,         // 0..1.5, how much the head moves with the car
+  camera:'cockpit',
+  fov:0,
+  headMotion:1.0,
   // audio
   master:0.9, engine:1.0, music:0.55, sfx:0.9,
   // hud
-  gearHud:true,
+  showInputs:true,
 };
 let state=Object.assign({},DEFAULTS);
 const listeners=[];

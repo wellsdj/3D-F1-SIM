@@ -109,7 +109,7 @@ test('the settings page tells you the bindings it actually has',()=>{
   assert.match(source,/\['R2','Throttle'\]/);
   assert.match(source,/\['L2','Brake · reverse'\]/);
   assert.match(source,/\['Right stick back','Look behind'\]/);
-  assert.match(source,/\['R1 \/ L1','Shift \(manual\) · menu tabs'\]/);
+  assert.match(source,/\['R1 \/ L1','Menu tabs'\]/);
   assert.match(source,/\['Cross \/ A','Select'\]/);
   assert.doesNotMatch(source,/<b>RB \/ R1<\/b> accelerate/);
 });

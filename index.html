@@ -10,7 +10,6 @@
 <script src="engine-sound.js"></script>
 <script src="slipstream.js"></script>
 <script src="game-settings.js"></script>
-<script src="car-physics.js"></script>
 <script src="audio-fx.js"></script>
 <script src="input-wheel.js"></script>
 <style>
@@ -46,39 +45,24 @@
   #kmh{font-size:clamp(44px,9vw,78px);font-weight:600;color:var(--amber);
        font-variant-numeric:tabular-nums;letter-spacing:-.03em;line-height:.9}
   #unit{font-size:11px;letter-spacing:.22em;opacity:.65;text-transform:uppercase}
-  /* Gear, revs and the aids that are working, over the speed. */
-  #gearhud{left:50%;bottom:18px;transform:translateX(-50%);display:flex;flex-direction:column;gap:6px;align-items:center;
-    padding:8px 14px 9px;border-radius:10px;background:rgba(6,8,12,.42);backdrop-filter:blur(3px)}
-  #revs{display:flex;gap:3px}
-  #revs i{width:13px;height:6px;border-radius:2px;background:rgba(255,255,255,.12);transition:background .05s}
-  #revs i.g{background:#29e05a;box-shadow:0 0 8px rgba(41,224,90,.7)}
-  #revs i.r{background:#ff2d3a;box-shadow:0 0 8px rgba(255,45,58,.8)}
-  #revs i.b{background:#3a8dff;box-shadow:0 0 8px rgba(58,141,255,.85)}
-  #revs.flash i{background:#3a8dff;box-shadow:0 0 10px rgba(58,141,255,.95)}
-  #gearrow{display:flex;align-items:baseline;gap:12px}
-  #gearnum{font-size:44px;font-weight:700;line-height:.9;color:#fff;min-width:30px;font-variant-numeric:tabular-nums}
-  #rpmnum{font-size:11px;letter-spacing:.16em;opacity:.7;font-variant-numeric:tabular-nums}
-  #aidflags{display:flex;gap:6px}
-  #aidflags i{font-style:normal;font-size:9.5px;letter-spacing:.18em;padding:2px 6px;border-radius:3px;
-    border:1px solid rgba(255,255,255,.22);opacity:.35;transition:opacity .08s,background .08s}
-  #aidflags i.on{opacity:1;background:#ffb020;color:#111;border-color:#ffb020}
-  body:not(.driving) #gearhud{display:none!important}
-  body.nogearhud #gearhud{display:none!important}
-  /* Telemetry: inputs over the last four seconds, tyre temperatures, the car's settings. */
-  #telem{right:16px;bottom:16px;width:300px;padding:10px 12px 11px;border-radius:10px;background:rgba(6,8,12,.55);
-    backdrop-filter:blur(3px);display:flex;flex-direction:column;gap:8px;font-size:10px;letter-spacing:.12em;text-transform:uppercase}
-  #telem .tl-head{display:flex;gap:10px}
-  #telem .tl-head b{font-weight:600}
-  #telem .tl-head .t{color:#29e05a} #telem .tl-head .b{color:#ff2d3a} #telem .tl-head .s{color:#5aa8ff}
-  #telem canvas{width:276px;height:70px;display:block}
-  #telem .tl-row{display:flex;justify-content:space-between;align-items:center}
-  #tyres{display:grid;grid-template-columns:repeat(2,38px);gap:3px 4px}
-  #tyres i{font-style:normal;text-align:center;padding:2px 0;border-radius:3px;font-size:10.5px;font-variant-numeric:tabular-nums;color:#06080c;font-weight:600}
-  #telem .tl-set{display:flex;gap:12px;text-align:right}
-  #telem .tl-set span{display:flex;flex-direction:column;gap:2px;opacity:.62}
-  #telem .tl-set b{font-size:15px;opacity:1;color:#fff;font-variant-numeric:tabular-nums}
-  body:not(.driving) #telem,body.nogearhud #telem{display:none!important}
-  body.simhud #keys{display:none!important}
+  /* Inputs: throttle, brake and steering, bottom right. */
+  #inputs{right:18px;bottom:150px;display:grid;grid-template-columns:auto auto auto;align-items:end;gap:10px;
+    padding:10px 12px 10px;border-radius:4px;background:linear-gradient(180deg,rgba(10,12,16,.78),rgba(6,8,12,.62));
+    border:1px solid rgba(255,255,255,.08);border-left:3px solid #e10600;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+  #inputs .in-h{grid-column:1/-1;display:flex;justify-content:space-between;font-size:9px;letter-spacing:.28em;opacity:.7}
+  #inputs .in-h b{color:#fff;font-weight:600;opacity:1}
+  #inputs canvas{width:230px;height:66px;display:block;background:rgba(255,255,255,.025)}
+  #inputs .in-bars{display:flex;gap:5px;height:66px}
+  #inputs .in-bar{position:relative;width:12px;height:100%;background:rgba(255,255,255,.07);display:flex;align-items:flex-end}
+  #inputs .in-bar i{display:block;width:100%;height:0}
+  #inputs .in-bar.t i{background:#2ee86b} #inputs .in-bar.b i{background:#ff3346}
+  #inputs .in-num{display:flex;flex-direction:column;gap:6px;font-size:9px;letter-spacing:.18em;min-width:46px}
+  #inputs .in-num span{display:flex;justify-content:space-between;gap:6px}
+  #inputs .in-num b{font-size:13px;font-weight:600;font-variant-numeric:tabular-nums}
+  #inputs .in-num .t b{color:#2ee86b} #inputs .in-num .b b{color:#ff3346}
+  #inputs .in-wheel{width:30px;height:30px;border:2px solid rgba(255,255,255,.75);border-radius:9px 9px 13px 13px;position:relative;margin:2px auto 0}
+  #inputs .in-wheel:after{content:'';position:absolute;left:50%;top:-1px;width:2px;height:7px;margin-left:-1px;background:#e10600}
+  body:not(.driving) #inputs,body.noinputs #inputs{display:none!important}
   #hudnote{left:50%;bottom:120px;transform:translateX(-50%);padding:7px 14px;border-radius:6px;
     background:rgba(6,8,12,.7);font-size:12px;letter-spacing:.14em;text-transform:uppercase;opacity:0;transition:opacity .2s}
   #hudnote.on{opacity:1}
@@ -1222,10 +1206,11 @@ if('serviceWorker' in navigator){
 
 <canvas id="map" width="372" height="372"></canvas>
 <canvas id="cmap" width="372" height="428"></canvas>
+<div class="hud" id="inputs"><div class="in-h"><span>Driver inputs</span><b>5 s</b></div>
+<canvas id="inputs-c" width="460" height="132"></canvas>
+<div class="in-bars"><div class="in-bar t"><i id="in-thr"></i></div><div class="in-bar b"><i id="in-brk"></i></div></div>
+<div class="in-num"><span class="t">THR<b id="in-thr-n">0</b></span><span class="b">BRK<b id="in-brk-n">0</b></span><div class="in-wheel" id="in-str"></div></div></div>
 <div class="hud" id="speed"><div id="kmh">0</div><div id="unit">km/h</div></div>
-<div class="hud" id="telem"><div class="tl-head"><b class="t">THR</b><b class="b">BRK</b><b class="s">STR</b></div><canvas id="telemc" width="552" height="140"></canvas>
-<div class="tl-row"><div id="tyres"><i>--</i><i>--</i><i>--</i><i>--</i></div><div class="tl-set"><span>TC<b id="tl-tc">1</b></span><span>ABS<b id="tl-abs">ON</b></span><span>BIAS<b id="tl-bb">58.0</b></span></div></div></div>
-<div class="hud" id="gearhud"><div id="revs"></div><div id="gearrow"><b id="gearnum">N</b><span id="rpmnum">0 rpm</span></div><div id="aidflags"><i id="tcflag">TC</i><i id="absflag">ABS</i></div></div>
 <div id="slipstream-fx" aria-hidden="true"><div class="slip-label">Slipstream</div></div>
 <div class="hud" id="keys">
   <div><kbd>W</kbd><kbd>S</kbd> throttle · brake &nbsp; <kbd>A</kbd><kbd>D</kbd> steering</div>
@@ -4388,7 +4373,7 @@ function cockpitFromModel(car){
   const wc=box.getCenter(new THREE.Vector3());
   const m=1/car.scale.x;                       // metres to model units
   const local=car.worldToLocal(wc.clone());
-  cam.p=[0, local.y+0.30*m, local.z-0.50*m];
+  cam.p=[0, local.y+0.235*m, local.z-0.54*m];
   cam.m=m;
   cam.wheel=[local.x, local.y, local.z];
 }
@@ -5475,20 +5460,12 @@ addEventListener('keydown',e=>{
   if(k==='v' && !(TT.live&&TT.drone>0)){ freeLook=!freeLook; if(freeLook){ orbit=false; camMode=0; } resetFree(); updateStatus(); }
   if(k==='x') resetFree();                           // recentre the head
   if(k==='l'){ if(rlMesh){ rlMesh.visible=!rlMesh.visible; updateStatus(); } }
-  if(k==='t'){ AIDS=!AIDS; updateStatus(); }
+  if(k==='t'){ AIDS=!AIDS; PLAYER.aids=AIDS; if(typeof GameSettings!=='undefined') GameSettings.set('aids',AIDS); updateStatus(); }
   if(k==='m'){ markMode=!markMode;
     if(!markMode && markPts.length>1){ markLines.push(markPts); markPts=[]; markRedraw(); }
     updateStatus(); }
   if(k==='n'){ markExport(); }
   if(k==='q'){ detailLevel=(detailLevel+1)%DETAILS.length; applyDetail(); }
-  /* Paddles, for the manual gearbox: E up, Z down. */
-  if(k==='e' && !e.repeat) SHIFT_REQ.up=true;
-  if(k==='h' && !e.repeat && typeof GameSettings!=='undefined'){ const v=((GameSettings.get('tc')|0)+1)%3; GameSettings.set('tc',v); hudNote('Traction control '+['off','low','high'][v]); }
-  if(k==='b' && !e.repeat && typeof GameSettings!=='undefined'){ GameSettings.set('abs',!GameSettings.get('abs')); hudNote('ABS '+(GameSettings.get('abs')?'on':'off')); }
-  if((k===','||k==='.') && typeof GameSettings!=='undefined'){
-    const bb=clamp((+GameSettings.get('brakeBias')||58)+(k==='.'?0.5:-0.5),50,66);
-    GameSettings.set('brakeBias',bb); hudNote('Brake bias '+bb.toFixed(1)+'%'); }
-  if(k==='z' && !e.repeat && !(e.metaKey||e.ctrlKey)) SHIFT_REQ.down=true;
   // touching a drive control stops a replay -- now that the arrows are drive
   // controls again, they have to count as one too
   if(TTREC.playing && (k==='w'||k==='s'||k==='arrowup'||k==='arrowdown'||k==='escape')){ replayStop(); return; }
@@ -8514,8 +8491,6 @@ function wheelPoll(pads){
   if(dev==='gamepad'||!bind||!GameSettings.get('controller')){ WHEEL.on=false; return false; }
   const r=WheelInput.read(pads,bind,{pedalCurve:GameSettings.get('pedalCurve')});
   if(!r.connected){ WHEEL.on=false; return false; }
-  if(r.up&&!WHEEL.up) SHIFT_REQ.up=true;
-  if(r.down&&!WHEEL.down) SHIFT_REQ.down=true;
   Object.assign(WHEEL,{on:true, steer:r.steer, thr:r.thr, brk:r.brk, up:r.up, down:r.down});
   controllerSteer=r.steer; controllerThr=r.thr; controllerBrk=r.brk;
   controllerAccel=r.thr>PAD_TRIG; controllerBrake=r.brk>PAD_TRIG;
@@ -8545,7 +8520,7 @@ function controllerPoll(){
   controllerAccel=controllerThr>PAD_TRIG;
   controllerBrake=controllerBrk>PAD_TRIG;
   const axis=padAxis(0);
-  const dz=(typeof GameSettings!=='undefined')?clamp(+GameSettings.get('deadzone')||0,0,0.4):.12;
+  const dz=.12;
   controllerSteer=Math.abs(axis)>dz?clamp(Math.sign(axis)*(Math.abs(axis)-dz)/(1-dz),-1,1):0;
   /* Right stick back: look behind. Positive Y is towards you on every pad
      that follows the standard mapping. */
@@ -8655,20 +8630,11 @@ function padFrame(dt){
   if(!controllerPad){ if(padFocus) padMark(null); return; }
   const menu=bootEl && !bootEl.classList.contains('gone');
   const card=!!document.querySelector('#crashcard.show');
-  if(!menu && !card){
-    /* On track the bumpers are the paddles. */
-    if(padEdge(PAD.l1)) SHIFT_REQ.down=true;
-    if(padEdge(PAD.r1)) SHIFT_REQ.up=true;
-    padHeld=''; if(padFocus) padMark(null); return;
-  }
+  if(!menu && !card){ padPrev={}; padHeld=''; if(padFocus) padMark(null); return; }
   if(menu){
     if(padEdge(PAD.l1)) padTab(-1);
     if(padEdge(PAD.r1)) padTab(1);
-  } else {
-    /* On track the bumpers are the paddles. */
-    if(padEdge(PAD.l1)) SHIFT_REQ.down=true;
-    if(padEdge(PAD.r1)) SHIFT_REQ.up=true;
-  }
+  } else { padEdge(PAD.l1); padEdge(PAD.r1); }
   const dir=padDir();
   if(dir!==padHeld){ padHeld=dir; padHeldT=0; if(dir) padMove(dir); }
   else if(dir){
@@ -10866,8 +10832,9 @@ const _rq=new THREE.Quaternion(), _re=new THREE.Euler(), _lv=new THREE.Vector3()
 let spin=0;                       // accumulated wheel angle, radians
 /* The player's car. Same object every other car on the circuit will be. */
 const PLAYER=makeCar(carGroup,true);
-if(typeof CarPhysics!=='undefined') PLAYER.dyn=CarPhysics.create();
-let AIDS=true;                    // steering aids, toggled with T
+let AIDS=(typeof GameSettings==='undefined')||GameSettings.get('aids')!==false;   // steering aids, toggled with T
+PLAYER.aids=AIDS;
+if(typeof GameSettings!=='undefined') GameSettings.on(k=>{ if(k==='aids'||k==='*'){ AIDS=GameSettings.get('aids')!==false; PLAYER.aids=AIDS; } });
 let pitch=0, roll=0, headLean=0, spdPrev=0;   // body attitude + driver head lean
 /* Raised from 2.36 for 50% more turn below 100 kph. The turn multiplier could
    not do this: under about 100 kph the grip ceiling is not what binds, the
@@ -10977,7 +10944,18 @@ function lockGrip(kph){
    it dribbling on afterwards, while holding the key still walks all the way to
    full lock. Corners keep the whole of the grip; only the flick is quietened.
    See STEER_ON / STEER_OFF in drive(). */
-function lockAt(kph){ return Math.min(lockTable(kph), lockGrip(kph)); }
+function lockAt(kph, g){
+  if(!g||g===1) return Math.min(lockTable(kph), lockGrip(kph));
+  /* A car with less grip is given proportionally less lock to ask for it with,
+     so full lock is still "the tightest arc it can hold". */
+  const v=kph/3.6;
+  const lg = v<1 ? 1 : clamp(STEER_RATIO*Math.atan(WHEELBASE*A_GRIP*turnBoost(kph)*g/(v*v))/STEER_LOCK,0,1);
+  return Math.min(lockTable(kph), lg);
+}
+/* THE PLAYER'S GRIP. The old car went round on rails: about a fifth of the
+   cornering grip comes off for you (not for the rivals), which is what makes
+   a quick corner something you have to brake for. */
+const PLAYER_GRIP=0.8;
 const _qRoll=new THREE.Quaternion(), _qSteer=new THREE.Quaternion();
 const _AXIS_X=new THREE.Vector3(1,0,0), _AXIS_Y=new THREE.Vector3(0,1,0);
 /* Asymmetric on purpose. Slow on so a flick banks little heading; quick off so
@@ -11247,16 +11225,21 @@ function steerRack(C, want, kph, dt, aids){
      input and full lock arrived long before you meant it. Applying over about
      four tenths of a second makes a tap a small angle and lets you hold a
      partial one, while it still snaps back quicker than it goes on. */
-  const k = 1-Math.exp(-dt/(want?STEER_ON:STEER_OFF));
+  /* The player's keyboard steering is adjustable: how quickly a key winds the
+     lock on, how quickly it comes off, and how calm it is at speed. */
+  const you=C===PLAYER && typeof SET!=='undefined';
+  const kOn=you?STEER_ON/(+SET.get('steerSpeed')||1):STEER_ON;
+  const kOff=you?STEER_OFF/(+SET.get('steerReturn')||1):STEER_OFF;
+  const k = C.wheelIn ? 1 : 1-Math.exp(-dt/(want?kOn:kOff));
   C.steerIn += (want-C.steerIn)*k;
-  C.lockF += (lockAt(kph)-C.lockF)*(1-Math.pow(0.02,dt));
+  C.lockF += (lockAt(kph, you?PLAYER_GRIP:1)-C.lockF)*(1-Math.pow(0.02,dt));
 
   const fast=clamp(kph/300,0,1);
   let inp=C.steerIn;
   if(aids){
     const g=Math.abs(inp);
     inp = Math.sign(inp) * (g*g*0.72 + g*0.28);   // curved, still reaches 1
-    inp *= 1 - 0.34*fast;                          // and softer the faster you go
+    inp *= 1 - (you?clamp(+SET.get('steerCalm'),0,0.7):0.34)*fast;   // and softer the faster you go
   }
   const target=clamp(inp*STEER_LOCK*C.lockF, -STEER_LOCK, STEER_LOCK);
   const rack = aids ? 0.0009 + 0.10*fast : 0.0009;
@@ -11415,9 +11398,9 @@ function aiWall(C,dt){return collisionWall(C,dt);}
 /* ==========================================================================
    SPINNING
    ========================================================================== */
-const SPIN_SLACK=0.22;    // how far past the clamp before the back goes
-const SPIN_GAIN=2.5;      // how hard it lets go once it does
-const SPIN_DECAY=1.9;     // and how quickly it settles when you stop asking
+const SPIN_SLACK=0.36;    // how far past the clamp before the back goes
+const SPIN_GAIN=1.7;      // how hard it lets go once it does
+const SPIN_DECAY=2.6;     // and how quickly it settles when you stop asking
 function spinStep(C, v, yawRate, dt){
   const st=C.st, sp=Math.abs(v);
   C.yawSpin=C.yawSpin||0;
@@ -11432,7 +11415,7 @@ function spinStep(C, v, yawRate, dt){
   const offLine=(C.surf&&(C.surf.grass||C.surf.loose))
     ? (C.surf.grassFrac||C.surf.looseFrac||0)*Math.min(1,Math.abs(yawRate)*3.2) : 0;
   const slack=SPIN_SLACK*wet;
-  const push=Math.max(0, over-slack) + offLine*0.55;
+  const push=Math.max(0, over-slack) + offLine*0.32;
   if(push>0) C.yawSpin += Math.sign(want||yawRate||1)*push*SPIN_GAIN*dt;
   else       C.yawSpin *= Math.exp(-SPIN_DECAY*dt);
   /* Catching it: unwinding the lock, or lifting, brings it back. */
@@ -11446,142 +11429,25 @@ function spinStep(C, v, yawRate, dt){
   st.speed -= Math.abs(C.yawSpin)*sp*0.055*dt;
   C.slipAng=C.yawSpin*0.5;
 }
-/* ==========================================================================
-   THE VEHICLE MODEL, AT THE WHEEL
-   The player's car runs on CarPhysics (car-physics.js): four tyres, load
-   transfer, downforce, a gearbox, and a car that can be driven past its grip
-   and spun. The rivals keep the old model: their pace is tuned against it.
-
-   The game around the car still talks in carState -- a position, a heading
-   and a speed along the nose -- so this is the adapter. Sideways velocity
-   lives in bumpX/bumpZ, which is exactly where the collision solver already
-   reads and writes a car's off-axis motion, so a hit from a wall or another
-   car lands in the model as a real change of velocity and yaw rate rather
-   than as a separate shove.
-   ========================================================================== */
-const SET=(typeof GameSettings!=='undefined')?GameSettings:{get:k=>({physics:'sim',tc:1,abs:true,stability:false,autoGears:true,steerAssist:true,steerLinearity:1.35,steerSpeed:1,controller:true,deadzone:0.08,camera:'cockpit',fov:0,headMotion:1,master:0.9,engine:1,music:0.55,sfx:0.9,gearHud:true})[k],set(){},on(){}};
-function simPhysicsOn(){ return FREEROAM && SET.get('physics')!=='arcade' && typeof CarPhysics!=='undefined'; }
-const SHIFT_REQ={up:false,down:false};
-function angWrap(a){ return Math.atan2(Math.sin(a),Math.cos(a)); }
-function dynResync(C){
-  const d=C.dyn, st=C.st;
-  CarPhysics.reset(d);
-  d.u=st.speed||0;
-  const w=d.u/d.p.R; d.w.fill(w);
-  if(d.u>1){ for(let g=1;g<=d.p.gears.length;g++){ d.gear=g; if(d.u<d.p.gears[g-1]*d.p.shiftUp/d.p.redline) break; } }
-  C.bumpX=0; C.bumpZ=0; C.impactYaw=0;
-  C.steerIn=0; C.thrRamp=0; C.brkRamp=0;
-}
-function stepCarDyn(C, inp, dt){
-  const st=C.st, d=C.dyn;
-  /* Anything outside the model that moved the car -- a reset, the grid, a
-     return to the track, a replay -- is taken as the new truth. */
-  const jumped = d._x===undefined || Math.hypot(st.wx-d._x, st.wz-d._z)>4
-              || Math.abs(angWrap(st.hdg-d._hdg))>0.9;
-  const zeroed = st.speed===0 && !C.bumpX && !C.bumpZ && Math.abs(d.u)>0.4;
-  if(jumped||zeroed){ dynResync(C); (C._dbg||(C._dbg=[])).push({t:+t.toFixed(2),why:jumped?'jump':'zero',dx:d._x===undefined?null:+Math.hypot(st.wx-d._x,st.wz-d._z).toFixed(2),dh:d._hdg===undefined?null:+angWrap(st.hdg-d._hdg).toFixed(2),sp:+st.speed.toFixed(2)}); if(C._dbg.length>40) C._dbg.shift(); }
-  else{
-    /* Collisions since last frame: they edit speed, bump and impactYaw. */
-    const lx=Math.cos(st.hdg), lz=-Math.sin(st.hdg);
-    d.u=st.speed;
-    d.v=(C.bumpX||0)*lx+(C.bumpZ||0)*lz;
-    if(C.impactYaw){ d.r+=C.impactYaw; C.impactYaw=0; }
-  }
-  /* --- the driver's hands and feet --- */
-  const analog=!!inp.analog;
-  /* Keyboard pedals are on or off, so they are ramped: a real throttle is not
-     a switch, and a full-torque step out of a slow corner is a spin every
-     time. A pad's triggers are already proportional and pass straight in. */
-  const tIn=clamp(inp.thr,0,1), bIn=clamp(inp.brk,0,1);
-  if(inp.thrAnalog) C.thrRamp=tIn;
-  else C.thrRamp=tIn>C.thrRamp ? Math.min(tIn,(C.thrRamp||0)+dt/0.16) : Math.max(tIn,(C.thrRamp||0)-dt/0.07);
-  if(inp.brkAnalog) C.brkRamp=bIn;
-  else C.brkRamp=bIn>C.brkRamp ? Math.min(bIn,(C.brkRamp||0)+dt/0.09) : Math.max(bIn,(C.brkRamp||0)-dt/0.06);
-  /* Steering: a key walks the input across, a stick is read as it stands
-     with a curve that keeps the centre calm. */
-  const want=clamp(inp.steer||0,-1,1);
-  if(inp.wheel){
-    /* A real wheel: one to one. The rim angle is the car's wheel angle, capped
-       at the car's own lock, through the steering rack -- no speed help. */
-    const rot=(+SET.get('wheelRotation')||900)/2, lock=(+SET.get('wheelLock')||360)/2;
-    const deg=clamp(want*rot,-lock,lock);
-    const deltaW=-(deg*Math.PI/180)/STEER_RATIO;
-    d.delta=d.delta+clamp(deltaW-d.delta,-9*dt,9*dt);
-    C.steerIn=deg/lock;
-    C.steerAng=-d.delta*STEER_RATIO;
-  } else if(analog){
-    const g=Math.abs(want), e=SET.get('steerLinearity')||1;
-    const shaped=Math.sign(want)*Math.pow(g,e);
-    C.steerIn=(C.steerIn||0)+(shaped-(C.steerIn||0))*(1-Math.exp(-dt/0.03));
-  }else{
-    const sp=SET.get('steerSpeed')||1;
-    const cur=C.steerIn||0;
-    const rate=(want===0 ? 1/0.085 : (Math.sign(want)!==Math.sign(cur)&&Math.abs(cur)>0.05 ? 1/0.09 : 1/0.20))*sp;
-    C.steerIn = cur + clamp(want-cur, -rate*dt, rate*dt);
-  }
-  /* How much road-wheel angle full lock is worth at this speed, plus room to
-     catch a slide: the further the body is sideways, the more lock is there. */
-  const beta=Math.atan2(d.v,Math.max(1,Math.abs(d.u)));
-  let lim=CarPhysics.steerLimit(d,d.u,SET.get('steerAssist'));
-  lim=Math.min(0.42, lim+Math.abs(beta)*0.9);
-  if(!inp.wheel){
-    const deltaT=-C.steerIn*lim;                  // left is +, the game's steer is -1 for left
-    const slew=4.5*dt;                             // rad/s at the rack
-    d.delta=d.delta+clamp(deltaT-d.delta,-slew,slew);
-    C.steerAng=-d.delta*STEER_RATIO;              // the wheel in the cockpit turns with it
-  }
-  C.lockF=1;
-  /* --- the ground under each tyre --- */
-  const S=C.surf||{};
-  const wet=(typeof WEATHER!=='undefined')?WEATHER.grip:1;
-  const mu=C._mu||(C._mu=[1,1,1,1]), drag=C._drag||(C._drag=[0,0,0,0]), bump=C._bump||(C._bump=[0,0,0,0]);
-  for(let i=0;i<4;i++){
-    const l=S.wLoose?S.wLoose[i]:(S.looseFrac||0), g=S.wGrass?S.wGrass[i]:(S.grassFrac||0), k=S.wKerb?S.wKerb[i]:0;
-    mu[i]=wet*(1-0.52*l-0.42*g)*(1-0.06*k);
-    drag[i]=l*1.0+g*0.14;
-    /* Kerbs unload the tyre in little hops, which is most of what makes
-       riding one a decision. */
-    bump[i]=k>0 ? k*0.35*Math.max(0,Math.sin(t*61+i*1.7)+Math.sin(t*37+i)*0.5) : 0;
-  }
-  if(C.airborne){ mu.fill(0); }
-  const tow=updateSlipstream(C,dt);
-  const auto=SET.get('autoGears')!==false;
-  const env={mu, drag, bump, tow,
-             assists:{tc:SET.get('tc')|0, abs:!!SET.get('abs'), stability:!!SET.get('stability')}};
-  /* Pedal map: progressive, like the torque maps the real cars run. */
-  const thrMap=Math.pow(C.thrRamp,1.35);
-  d.p.brakeBias=clamp((+SET.get('brakeBias')||58)/100,0.45,0.7);
-  CarPhysics.step(d,{thr:thrMap, brk:C.brkRamp, delta:d.delta, auto,
-                     shiftUp:SHIFT_REQ.up, shiftDown:SHIFT_REQ.down, rev:!!inp.rev}, env, dt);
-  SHIFT_REQ.up=false; SHIFT_REQ.down=false;
-  /* --- back into the world --- */
-  const fx=Math.sin(st.hdg), fz=Math.cos(st.hdg), lx=Math.cos(st.hdg), lz=-Math.sin(st.hdg);
-  st.wx+=(fx*d.u+lx*d.v)*dt;
-  st.wz+=(fz*d.u+lz*d.v)*dt;
-  st.hdg+=d.r*dt;
-  st.speed=d.u;
-  const lx2=Math.cos(st.hdg), lz2=-Math.sin(st.hdg);
-  C.bumpX=lx2*d.v; C.bumpZ=lz2*d.v;
-  d._x=st.wx; d._z=st.wz; d._hdg=st.hdg;
-  C.yawSpin=0; C.slipAng=0;
-  if(C.touchT) C.touchT=Math.max(0,C.touchT-dt);
-  C.tele=CarPhysics.telemetry(d);
-  return d.r;
-}
+const SET=(typeof GameSettings!=='undefined')?GameSettings:{get:k=>undefined,set(){},on(){}};
 function stepCar(C, inp, dt){
   const st=C.st;
   C._collisionPrev={wx:st.wx,wz:st.wz,hdg:st.hdg};
-  if(C.dyn && simPhysicsOn()) return stepCarDyn(C, inp, dt);
-  if(C.dyn) C.dyn._x=undefined;
   if(C.impactYaw){const v=CollisionPhysics.velocity(C);st.hdg+=C.impactYaw*dt;CollisionPhysics.setVelocity(C,v.x,v.z);C.impactYaw*=Math.exp(-5*dt);}
   applyPedals(st, inp.thr, inp.brk, C.surf, dt, inp.rev, updateSlipstream(C,dt));
-  steerRack(C, inp.steer, st.speed*3.6, dt, C.aids);
+  if(inp.wheel){
+    /* A real wheel: the rim angle is the car's wheel angle, no aids, no easing. */
+    const rot=(+SET.get('wheelRotation')||900)/2;
+    C.wheelIn=true;
+    steerRack(C, clamp(inp.steer*rot*Math.PI/180/STEER_LOCK,-1,1), st.speed*3.6, dt, false);
+    C.wheelIn=false;
+  } else steerRack(C, inp.steer, st.speed*3.6, dt, C.aids);
   // speed is read before the surface takes its cut, so a car entering gravel
   // covers the ground it had at the start of the frame, as it always has
   const v=st.speed;
   /* Aerodynamics, for the player only: the rivals have their own pace and are
      not carrying a career's upgrades. */
-  const _grip=(C.st===carState) ? (C.gripMul||1)*CAR_GRIP : C.gripMul;
+  const _grip=(C.st===carState) ? (C.gripMul||1)*CAR_GRIP*PLAYER_GRIP : C.gripMul;
   const yawRate=yawFor(v, C.steerAng, C.surf, _grip);
   surfaceDrag(st, C.surf, dt);
   st.hdg += yawRate*dt;
@@ -11655,7 +11521,7 @@ function placeCar(C, dt, t){
   // the tail steps out on gravel and grass: attitude only, the path is unchanged
   const slipSrc = C.surf.loose ? C.surf.looseFrac*1.0
                 : C.surf.grass ? C.surf.grassFrac*1.01 : 0;
-  const slipT = (C.dyn&&simPhysicsOn()) ? 0 : slipSrc>0
+  const slipT = slipSrc>0
     ? clamp((-C.steerAng*0.42 - Math.sin(t*2.7)*0.10 - Math.sin(t*1.3+1.1)*0.06)
             * clamp(C.st.speed/14,0,1) * slipSrc, -0.61, 0.61)
     : 0;
@@ -11833,33 +11699,76 @@ function drive(dt){
   presentCar(dt, thr, brk, gridded, yawRate);
 }
 
-/* WHERE THE EARS ARE. The engine is heard from the camera: in the cockpit it
-   is all there; on the nose the low end goes; from outside the car the level
-   and the top end fall away with distance and the circuit's reverb comes up. */
-let _lsnT=0, _lsnLast=null;
-const LISTEN={hp:30,low:0,lp:20000,wet:.04,gain:1,wind:1};
-function listenFromCamera(C, dt){
-  const d=camera.position.distanceTo(carGroup.position);
-  const inCar=!orbit && !LOOKBACK && !(C&&C.tv) && !(C&&C.chase);
-  let o;
-  if(inCar && C.cockpit) o={hp:28, low:1.5, lp:18500, wet:.035, gain:1, wind:1};
-  else if(inCar)         o={hp:300, low:-10, lp:20000, wet:.03, gain:.92, wind:1.25};
-  else{
-    const far=Math.max(0,d-2.5);
-    o={hp:38, low:0,
-       lp:clamp(20000*Math.exp(-far/55),1700,20000),
-       wet:clamp(.06+far/110,.06,.5),
-       gain:clamp(1/(1+far/11),.05,1),
-       wind:clamp(.45/(1+far/8),0,.45)};
-  }
-  Object.assign(LISTEN,o);
-  _lsnT+=dt||0.016;
-  const changed=!_lsnLast || Math.abs(o.gain-_lsnLast.gain)>.02 || Math.abs(o.lp-_lsnLast.lp)/_lsnLast.lp>.04
-             || o.hp!==_lsnLast.hp || Math.abs(o.wet-_lsnLast.wet)>.02;
-  if(changed && _lsnT>0.05){
-    _lsnT=0; _lsnLast=o;
-    engineAudio.setListener(o);
-  }
+/* FORCE FEEDBACK. What a browser can do: the Gamepad API's rumble motors, on
+   a pad and on the wheels whose drivers expose them. The heavy motor carries
+   impacts, gravel and grass; the light one the kerbs, a sliding rear and a
+   little engine buzz, so the car is felt as well as seen. */
+const FFB={t:0, last:null};
+function ffbPad(){
+  if(WHEEL.on && WHEEL.pads){ const b=WheelInput.parse(GameSettings.get('wheelBind')); const p=b&&WheelInput.findPad(WHEEL.pads,b); if(p) return p; }
+  return controllerPad;
+}
+function forceFeedback(dt){
+  FFB.t-=dt;
+  if(FFB.t>0) return;
+  FFB.t=0.08;
+  if(typeof GameSettings==='undefined' || !GameSettings.get('ffb') || !GameSettings.get('controller')) return;
+  const pad=ffbPad(), act=pad&&pad.vibrationActuator;
+  const k=clamp(+GameSettings.get('ffbStrength')||0,0,1.5);
+  const S=PLAYER.surf||{}, sp=Math.abs(carState.speed);
+  const moving=clamp(sp/8,0,1);
+  const kerb=(S.kerbFrac||0)*moving;
+  const off=Math.max(S.looseFrac||0,(S.grassFrac||0)*0.7)*moving;
+  const slide=clamp(Math.abs(PLAYER.yawSpin||0)*0.5,0,1);
+  const lat=clamp(Math.abs(PLAYER._ay||0)/60,0,1);          // cornering load
+  const hit=clamp(BARR_HIT||0,0,1);
+  const engine=(startPhase==='go'||!TT.live)? 0.03+0.05*(PLAYER.thrIn||0) : 0.05;
+  const strong=clamp((hit*1.0 + off*0.55 + slide*0.25 + lat*0.12)*k,0,1);
+  const weak=clamp((kerb*0.7 + slide*0.35 + engine + off*0.25)*k,0,1);
+  FFB.last={strong:+strong.toFixed(2), weak:+weak.toFixed(2), device:act?(pad.id||'pad'):null};
+  if(!act || document.hidden || RESULT.on) return;
+  try{
+    if(strong<0.01 && weak<0.01) return;
+    act.playEffect(act.type||'dual-rumble',{startDelay:0,duration:110,strongMagnitude:strong,weakMagnitude:weak});
+  }catch(e){}
+}
+/* THE INPUT TRACE: the last five seconds of throttle, brake and steering, the
+   way a data engineer would put them on a screen. */
+const TRACE={n:300, thr:new Float32Array(300), brk:new Float32Array(300), str:new Float32Array(300), i:0, fill:0, acc:0};
+function inputTrace(thr, brk, dt){
+  const el=document.getElementById('inputs');
+  const on=typeof GameSettings==='undefined'||GameSettings.get('showInputs')!==false;
+  document.body.classList.toggle('noinputs',!on);
+  if(!el||!on) return;
+  const tv=clamp(+(PLAYER.thrIn!=null?PLAYER.thrIn:thr)||0,0,1), bv=clamp(+(PLAYER.brkIn!=null?PLAYER.brkIn:brk)||0,0,1);
+  const sv=clamp(-(PLAYER.steerAng||0)/STEER_LOCK,-1,1);
+  TRACE.acc+=dt;
+  while(TRACE.acc>=1/60){ TRACE.acc-=1/60;
+    TRACE.thr[TRACE.i]=tv; TRACE.brk[TRACE.i]=bv; TRACE.str[TRACE.i]=sv;
+    TRACE.i=(TRACE.i+1)%TRACE.n; TRACE.fill=Math.min(TRACE.n,TRACE.fill+1); }
+  const c=document.getElementById('inputs-c'); if(!c) return;
+  const g=c.getContext('2d'), W=c.width, H=c.height;
+  g.clearRect(0,0,W,H);
+  g.strokeStyle='rgba(255,255,255,.07)'; g.lineWidth=1;
+  for(let y=1;y<4;y++){ g.beginPath(); g.moveTo(0,Math.round(H*y/4)+.5); g.lineTo(W,Math.round(H*y/4)+.5); g.stroke(); }
+  const plot=(arr,col,w,map,fill)=>{
+    g.beginPath();
+    for(let k=0;k<TRACE.fill;k++){ const idx=(TRACE.i-TRACE.fill+k+TRACE.n)%TRACE.n;
+      const x=W-(TRACE.fill-k)*(W/TRACE.n), y=map(arr[idx]); k?g.lineTo(x,y):g.moveTo(x,y); }
+    if(fill){ g.lineTo(W,H); g.lineTo(W-TRACE.fill*(W/TRACE.n),H); g.closePath(); g.fillStyle=fill; g.fill(); g.beginPath();
+      for(let k=0;k<TRACE.fill;k++){ const idx=(TRACE.i-TRACE.fill+k+TRACE.n)%TRACE.n;
+        const x=W-(TRACE.fill-k)*(W/TRACE.n), y=map(arr[idx]); k?g.lineTo(x,y):g.moveTo(x,y); } }
+    g.strokeStyle=col; g.lineWidth=w; g.lineJoin='round'; g.stroke();
+  };
+  const m=v=>H-3-v*(H-6);
+  plot(TRACE.thr,'#2ee86b',3,m,'rgba(46,232,107,.14)');
+  plot(TRACE.brk,'#ff3346',3,m,'rgba(255,51,70,.16)');
+  plot(TRACE.str,'rgba(120,180,255,.9)',2,v=>H/2-v*(H/2-3));
+  const b1=document.getElementById('in-thr'), b2=document.getElementById('in-brk');
+  if(b1) b1.style.height=(tv*100)+'%'; if(b2) b2.style.height=(bv*100)+'%';
+  const n1=document.getElementById('in-thr-n'), n2=document.getElementById('in-brk-n');
+  if(n1) n1.textContent=Math.round(tv*100); if(n2) n2.textContent=Math.round(bv*100);
+  const st=document.getElementById('in-str'); if(st) st.style.transform='rotate('+(-(PLAYER.steerAng||0)*57.3).toFixed(1)+'deg)';
 }
 /* A short line over the HUD for a setting changed on track. */
 function hudNote(text){
@@ -11867,61 +11776,6 @@ function hudNote(text){
   if(!el){ el=document.createElement('div'); el.id='hudnote'; el.className='hud'; document.body.appendChild(el); }
   el.textContent=text; el.classList.add('on');
   clearTimeout(el._t); el._t=setTimeout(()=>el.classList.remove('on'),1400);
-}
-/* The telemetry panel. */
-const TELE={thr:new Float32Array(240), brk:new Float32Array(240), str:new Float32Array(240), i:0, n:0};
-function tyreColour(T){
-  if(T<75) return '#5aa8ff'; if(T<88) return '#8fd3ff'; if(T<=106) return '#29e05a'; if(T<=118) return '#ffb020'; return '#ff2d3a';
-}
-function telemetryHud(T){
-  document.body.classList.add('simhud');
-  const d=PLAYER.dyn;
-  TELE.thr[TELE.i]=d.thr; TELE.brk[TELE.i]=d.brk; TELE.str[TELE.i]=clamp(-d.delta/0.4,-1,1);
-  TELE.i=(TELE.i+1)%240; TELE.n=Math.min(240,TELE.n+1);
-  const c=document.getElementById('telemc'); if(!c) return;
-  const g=c.getContext('2d'), W=c.width, H=c.height;
-  g.clearRect(0,0,W,H);
-  g.strokeStyle='rgba(255,255,255,.12)'; g.lineWidth=1; g.beginPath(); g.moveTo(0,H/2); g.lineTo(W,H/2); g.stroke();
-  const line=(arr,col,map)=>{ g.strokeStyle=col; g.lineWidth=3; g.beginPath();
-    for(let k=0;k<TELE.n;k++){ const idx=(TELE.i-TELE.n+k+240)%240; const x=W-(TELE.n-k)*(W/240); const y=map(arr[idx]);
-      if(k===0) g.moveTo(x,y); else g.lineTo(x,y); } g.stroke(); };
-  line(TELE.thr,'#29e05a',v=>H-4-v*(H-8));
-  line(TELE.brk,'#ff2d3a',v=>H-4-v*(H-8));
-  line(TELE.str,'#5aa8ff',v=>H/2-v*(H/2-4));
-  const ty=document.querySelectorAll('#tyres i');
-  if(T.temps) for(let k=0;k<4;k++){ const v=T.temps[k]; ty[k].textContent=Math.round(v)+'°'; ty[k].style.background=tyreColour(v); }
-  const tcL=['OFF','LOW','HIGH'][SET.get('tc')|0];
-  const a=document.getElementById('tl-tc'); if(a) a.textContent=tcL;
-  const b=document.getElementById('tl-abs'); if(b) b.textContent=SET.get('abs')?'ON':'OFF';
-  const bb=document.getElementById('tl-bb'); if(bb) bb.textContent=(+SET.get('brakeBias')).toFixed(1);
-}
-/* The gear, the revs and the aids, from the model. */
-const _revEls=[];
-let _revFlash=0;
-function gearHud(dynOn, dt){
-  const hud=document.getElementById('gearhud');
-  if(!hud) return;
-  document.body.classList.toggle('nogearhud', !dynOn || !SET.get('gearHud'));
-  if(!dynOn){ document.body.classList.remove('simhud'); return; }
-  const box=document.getElementById('revs');
-  if(!_revEls.length && box){ for(let i=0;i<15;i++){ const e=document.createElement('i'); box.appendChild(e); _revEls.push(e); } }
-  const T=PLAYER.tele||CarPhysics.telemetry(PLAYER.dyn);
-  const g=T.gear<0?'R':(Math.abs(carState.speed)<0.3&&PLAYER.thrIn<0.05?'N':String(T.gear));
-  const gn=document.getElementById('gearnum'); if(gn&&gn.textContent!==g) gn.textContent=g;
-  const rn=document.getElementById('rpmnum'); if(rn) rn.textContent=(Math.round(T.rpm/100)*100)+' rpm';
-  /* Fifteen lights from 9000 rpm: green, red, blue, and the whole strip
-     flashes at the shift point. */
-  const lo=9000, hi=T.shiftUp, f=clamp((T.rpm-lo)/(hi-lo),0,1), n=Math.round(f*15);
-  _revFlash=(T.rpm>=hi-50)?_revFlash+dt:0;
-  if(box) box.classList.toggle('flash', _revFlash>0 && (_revFlash*12|0)%2===0);
-  for(let i=0;i<_revEls.length;i++){
-    const c = i>=n ? '' : i<5 ? 'g' : i<10 ? 'r' : 'b';
-    if(_revEls[i].className!==c) _revEls[i].className=c;
-  }
-  telemetryHud(T);
-  const tc=document.getElementById('tcflag'), ab=document.getElementById('absflag');
-  if(tc){ tc.classList.toggle('on', T.tc>0.3); tc.style.display=SET.get('tc')?'':'none'; }
-  if(ab){ ab.classList.toggle('on', T.abs>0.3); ab.style.display=SET.get('abs')?'':'none'; }
 }
 /* Everything about showing the car rather than moving it: how it sits, how its
    wheels turn, what it sounds like, what the speedometer says. Split out of
@@ -11932,14 +11786,16 @@ function presentCar(dt, thr, brk, gridded, yawRate){
      rather than the key state, so it eases off by itself near top speed. Roll
      is lateral load, v^2 * curvature, leaning the shell to the outside of the
      corner. Both clamped then damped, so it rocks on its springs. */
-  const dynOn=PLAYER.dyn&&simPhysicsOn()&&!TTREC.playing&&!NET.watching;
-  const along=dynOn ? PLAYER.dyn.ax : (carState.speed-spdPrev)/Math.max(dt,1e-4);
+  const along=(carState.speed-spdPrev)/Math.max(dt,1e-4);
   spdPrev=carState.speed;
   const pitchT=clamp(-along*0.00045, -0.014, 0.021);   // -0.8 deg .. +1.2 deg
   pitch += (pitchT-pitch)*(1-Math.pow(0.01,dt));
 
   // lateral load is now the car's own, not the corner's: a = v * yaw rate
-  const alat=dynOn ? PLAYER.dyn.ay : carState.speed*yawRate;
+  const alat=carState.speed*yawRate;
+  /* Kept for the cockpit head and the force feedback. */
+  PLAYER._ax+=(along-(PLAYER._ax||0))*(1-Math.exp(-dt/0.08));
+  PLAYER._ay+=(alat-(PLAYER._ay||0))*(1-Math.exp(-dt/0.08));
   const rollT=clamp(alat*0.00085, -0.042, 0.042);      // up to ~2.4 deg
   roll += (rollT-roll)*(1-Math.pow(0.03,dt));
   if(carObj){ carObj.rotation.x=pitch; carObj.rotation.z=roll; }
@@ -11975,13 +11831,7 @@ function presentCar(dt, thr, brk, gridded, yawRate){
   spin += (carState.speed/wheelR)*dt;
   if(spin>6.283185307) spin-=6.283185307;
   else if(spin<-6.283185307) spin+=6.283185307;
-  if(dynOn){
-    /* Each tyre at its own speed: a locked front stops turning, a spinning
-       rear blurs. */
-    const sp4=PLAYER._spins||(PLAYER._spins=[0,0,0,0]);
-    for(let i=0;i<4;i++){ sp4[i]=(sp4[i]+PLAYER.dyn.w[i]*dt)%6.283185307; }
-    turnWheels(wheels, wingL, wingR, spin, PLAYER.steerAng, sp4);
-  } else turnWheels(wheels, wingL, wingR, spin, PLAYER.steerAng);
+  turnWheels(wheels, wingL, wingR, spin, PLAYER.steerAng);
 
   const wSpd=carState.speed;
   if(careerQuiet()||document.hidden)engineAudio.stop();
@@ -11989,23 +11839,8 @@ function presentCar(dt, thr, brk, gridded, yawRate){
                            impact:BARR_HIT,kerb:PLAYER.surf.kerbFrac||0});
 
   kmhEl.textContent = Math.round(Math.abs(wSpd)*3.6);
-  gearHud(dynOn, dt);
-  if(typeof AudioFX!=='undefined' && AudioFX.ready){
-    if(careerQuiet()||document.hidden||gridded&&Math.abs(wSpd)<0.1) AudioFX.silence();
-    else{
-      const T=dynOn?PLAYER.tele:null;
-      /* The old car has no tyres to measure, so it squeals off its slip angle. */
-      const slide=T?T.slide:Math.abs(PLAYER.slipAng||0)*6;
-      AudioFX.update({speed:wSpd, slide, lock:T?T.lock:0,
-                      listen:{lp:LISTEN.lp, gain:LISTEN.gain}, windScale:LISTEN.wind});
-      if(dynOn && PLAYER.dyn.shifted) AudioFX.shift(PLAYER.dyn.shifted>0);
-      /* Smoke off the tyres when they are well past the limit or locked. */
-      if(dynOn && Math.abs(wSpd)>6 && (T.slide>1.5||T.lock>0.35||T.spin>0.3)){
-        PLAYER._smoke=(PLAYER._smoke||0)+dt*40*Math.min(2,Math.max(T.slide-1.3,T.lock*2,T.spin*2));
-        let n=0; while(PLAYER._smoke>=1 && n++<6){ PLAYER._smoke-=1; spawnDust(Math.abs(wSpd)*0.6, carGroup, false, true); }
-      }
-    }
-  }
+  inputTrace(thr, brk, dt);
+  forceFeedback(dt);
   /* Backwards is still a speed. The number stays positive and the unit says
      which way you are going, rather than a minus sign nobody reads at 78px. */
   if(unitEl) unitEl.textContent = wSpd < -0.3 ? 'km/h · R' : 'km/h';
@@ -14807,14 +14642,9 @@ window.SIM={
     out.group=carGroup.position.toArray(); out.hdg=carGroup.rotation.y; out.camPos=camera.position.toArray();
     const dir=new THREE.Vector3(); camera.getWorldDirection(dir); out.camDir=dir.toArray(); return out; },
   eval(src){ return eval(src); },
-  get dyn(){ const d=PLAYER.dyn; if(!d) return null; const T=CarPhysics.telemetry(d);
-    return {on:simPhysicsOn(), u:+d.u.toFixed(2), v:+d.v.toFixed(2), r:+d.r.toFixed(3), kph:+(carState.speed*3.6).toFixed(1),
-            gear:d.gear, rpm:Math.round(d.rpm), delta:+d.delta.toFixed(3), steerAng:+PLAYER.steerAng.toFixed(3),
-            beta:+(T.beta*57.3).toFixed(1), slide:+T.slide.toFixed(2), Fz:d.Fz.map(x=>Math.round(x)),
-            x:+carState.wx.toFixed(1), z:+carState.wz.toFixed(1), hdg:+carState.hdg.toFixed(3),
-            surf:{l:(PLAYER.surf.wLoose||[]).slice(), g:(PLAYER.surf.wGrass||[]).slice()},
-            phase:startPhase, tt:{live:TT.live, t:+(TT.t||0).toFixed(2), drone:+(TT.drone||0).toFixed(2), cd:+(TT.cd||0).toFixed(2)},
-            cam:CAMS[camMode].id, ax:+d.ax.toFixed(2), ay:+d.ay.toFixed(2), w:d.w.map(x=>+x.toFixed(1)), mu:(PLAYER._mu||[]).slice(), air:!!PLAYER.airborne}; },
+  get drv(){ return {kph:+(carState.speed*3.6).toFixed(1), x:+carState.wx.toFixed(1), z:+carState.wz.toFixed(1), hdg:+carState.hdg.toFixed(3),
+      steerAng:+PLAYER.steerAng.toFixed(3), yawSpin:+(PLAYER.yawSpin||0).toFixed(3), phase:startPhase,
+      tt:{live:TT.live, t:+(TT.t||0).toFixed(2)}, cam:CAMS[camMode].id, ffb:FFB.last}; },
   /* Hold the loading screen up in a given light and weather so it can be
      looked at without racing to it. Nothing else calls this. */
   loadScreen(light,wx){
@@ -16194,10 +16024,10 @@ function frame(now){
          outside of a corner and forward under braking, by the real g. */
       let ehx=0, ehz=0, ehy=0;
       if(C.cockpit){
-        const live=PLAYER.dyn && simPhysicsOn() && !TTREC.playing && !NET.watching;
+        const live=!TTREC.playing && !NET.watching;
         const k=(+SET.get('headMotion'))||0, m=C.m||1;
-        const tx=live?clamp(-PLAYER.dyn.ay*0.0036,-0.06,0.06)*k:0;
-        const tz=live?clamp(-PLAYER.dyn.ax*0.0030,-0.05,0.06)*k:0;
+        const tx=live?clamp(-(PLAYER._ay||0)*0.0016,-0.05,0.05)*k:0;
+        const tz=live?clamp(-(PLAYER._ax||0)*0.0016,-0.04,0.05)*k:0;
         const g=C._g||(C._g={x:0,z:0});
         const a=1-Math.exp(-(dt||0.016)/0.09);
         g.x+=(tx-g.x)*a; g.z+=(tz-g.z)*a;
@@ -16258,7 +16088,6 @@ function frame(now){
   camera.updateProjectionMatrix();
   camera.updateMatrixWorld();
   skyDome.position.copy(camera.position);   // the dome is finite; keep it centred
-  listenFromCamera(C, dt);
 
   // cull the forest a cell at a time -- instanced meshes carry no usable
   // bounding sphere, so the test has to be ours
@@ -18313,36 +18142,31 @@ function apexPaintRace(){
 const WIZ={on:false, w:null, msg:'', last:0, timer:0};
 let setTab='driving';
 const SET_TABS=[['driving','Driving'],['controls','Controls'],['wheel','Sim wheel'],['audio','Audio'],['view','View']];
+/* The detail switch and the aids live outside the store too. */
 function setSchema(){
   const G=k=>GameSettings.get(k);
   return {
   driving:[
     {h:'Car'},
-    {k:'physics', label:'Physics model', note:'Simulation: four tyres, load transfer, downforce, a real gearbox. Arcade: the original forgiving car.',
-      seg:[['sim','Simulation'],['arcade','Arcade']]},
-    {k:'autoGears', label:'Gearbox', note:'Manual: E / Z on the keyboard, R1 / L1 on a pad, or your wheel paddles.',
-      seg:[[true,'Automatic'],[false,'Manual']]},
-    {k:'brakeBias', label:'Brake bias', note:'Share of braking at the front. Lower makes the rear lock first. Adjust on track with , and .', range:[50,66,0.5], fmt:v=>v.toFixed(1)+'% front'},
-    {h:'Assists'},
-    {k:'tc', label:'Traction control', note:'Off: put the power down yourself, and spin if you get it wrong.', seg:[[0,'Off'],[1,'Low'],[2,'High']]},
-    {k:'abs', label:'ABS', note:'Off: a stamp on the brakes locks the fronts and the car goes straight on.', toggle:true},
-    {k:'stability', label:'Stability assist', note:'Leans against a slide before it becomes a spin.', toggle:true},
-    {k:'steerAssist', label:'Speed-sensitive steering', note:'For pads and keyboard: full lock means what the tyres can use at that speed. Never used with a wheel.', toggle:true},
+    {k:'aids', label:'Steering aids', note:'Smooths keyboard and pad steering into the car. T on track.', toggle:true},
+    {h:'Keyboard steering'},
+    {k:'steerSpeed', label:'Steering speed', note:'How quickly holding a key turns the wheel.', range:[0.5,2,0.05], fmt:v=>v.toFixed(2)+'x'},
+    {k:'steerReturn', label:'Centring speed', note:'How quickly the wheel comes back when you let go.', range:[0.5,2,0.05], fmt:v=>v.toFixed(2)+'x'},
+    {k:'steerCalm', label:'Steering at high speed', note:'How much gentler a key press is flat out. Higher is calmer.', range:[0,0.6,0.01], fmt:v=>Math.round(v*100)+'%'},
+    {h:'Force feedback'},
+    {k:'ffb', label:'Force feedback', note:'Rumble through your pad or wheel: kerbs, gravel, slides and impacts.', toggle:true},
+    {k:'ffbStrength', label:'Strength', range:[0,1.5,0.05], fmt:v=>Math.round(v*100)+'%'},
     {h:'Racing'},
     {custom:'pace'},
     {custom:'limits'},
   ],
   controls:[
     {h:'Input'},
-    {k:'controller', label:'Controller and wheel input', note:'Lets a PS5 or Xbox pad, or a sim wheel, drive the car.', toggle:true},
+    {k:'controller', label:'Controller and wheel', note:'Lets a PS5 or Xbox pad, or a sim wheel, drive the car.', toggle:true},
     {k:'inputDevice', label:'Use', note:'Auto picks a bound wheel when it is plugged in and a pad otherwise.', seg:[['auto','Auto'],['gamepad','Gamepad'],['wheel','Sim wheel']]},
     {custom:'padstatus'},
     {custom:'meters'},
-    {h:'Gamepad'},
-    {k:'deadzone', label:'Stick deadzone', range:[0,0.3,0.01], fmt:v=>Math.round(v*100)+'%'},
-    {k:'steerLinearity', label:'Steering curve', note:'1 is linear; higher is calmer around the centre for small corrections.', range:[1,2.5,0.05], fmt:v=>v.toFixed(2)},
-    {h:'Keyboard'},
-    {k:'steerSpeed', label:'Keyboard steering speed', range:[0.6,1.6,0.05], fmt:v=>v.toFixed(2)+'x'},
+    {h:'Keys and buttons'},
     {custom:'keys'},
   ],
   wheel:[
@@ -18351,15 +18175,13 @@ function setSchema(){
     {custom:'wizard'},
     {custom:'meters'},
     {h:'Calibration'},
-    {k:'wheelRotation', label:'Wheel rotation', note:'Set this to the rotation your wheel is set to in its own software, lock to lock.', range:[180,1080,10], fmt:v=>v+'°'},
-    {k:'wheelLock', label:'Car steering lock', note:'Lock to lock on the car. An F1 wheel turns about 360°: past that the rim stops turning the car.', range:[240,540,10], fmt:v=>v+'°'},
-    {k:'pedalCurve', label:'Throttle curve', note:'Above 1 spends more of the pedal travel at low throttle.', range:[1,2.2,0.05], fmt:v=>v.toFixed(2)},
+    {k:'wheelRotation', label:'Wheel rotation', note:'Match the rotation set in your wheel\'s own software, lock to lock.', range:[180,1080,10], fmt:v=>v+'°'},
   ],
   audio:[
     {h:'Levels'},
     {k:'master', label:'Master', range:[0,1,0.01], fmt:v=>Math.round(v*100)+'%'},
     {k:'engine', label:'Engine', range:[0,1.5,0.01], fmt:v=>Math.round(v*100)+'%'},
-    {k:'sfx', label:'Effects', note:'Tyres, wind, gear changes, impacts, menu.', range:[0,1.5,0.01], fmt:v=>Math.round(v*100)+'%'},
+    {k:'sfx', label:'Effects', note:'Impacts, kerbs and menu sounds.', range:[0,1.5,0.01], fmt:v=>Math.round(v*100)+'%'},
     {k:'music', label:'Menu music', range:[0,1,0.01], fmt:v=>Math.round(v*100)+'%'},
     {custom:'music'},
   ],
@@ -18367,9 +18189,9 @@ function setSchema(){
     {h:'Camera'},
     {k:'camera', label:'Start in', note:'C cycles views on track.', seg:[['cockpit','Cockpit'],['nose','Nose'],['chase','Chase'],['tv','TV']]},
     {k:'fov', label:'Field of view', note:'Added to every in-car view.', range:[-12,20,1], fmt:v=>(v>0?'+':'')+v+'°'},
-    {k:'headMotion', label:'Head movement', note:'How far g-forces move your head in the cockpit.', range:[0,1.5,0.05], fmt:v=>Math.round(v*100)+'%'},
+    {k:'headMotion', label:'Head movement', note:'How far cornering and braking move your head in the cockpit.', range:[0,1.5,0.05], fmt:v=>Math.round(v*100)+'%'},
     {h:'Display'},
-    {k:'gearHud', label:'Gear and rev lights', toggle:true},
+    {k:'showInputs', label:'Driver inputs', note:'The throttle, brake and steering trace on the right.', toggle:true},
     {custom:'detail'},
   ]};
 }
@@ -18393,10 +18215,10 @@ function setCustomHTML(kind){
   if(kind==='padstatus') return '<div class="set-row"><div class="set-l"><b>Device</b><span id="set-padnow">'+apexPadText()+'</span></div></div>';
   if(kind==='meters') return '<div class="set-meters" id="set-meters"><div><span>Steer</span><i class="st"><b></b></i></div><div><span>Throttle</span><i class="th"><b></b></i></div><div><span>Brake</span><i class="br"><b></b></i></div></div>';
   if(kind==='keys') return '<div class="set-keys">'
-      +[['W / ↑','Throttle'],['S / ↓','Brake · hold to reverse'],['A D / ← →','Steer'],['E / Z','Shift up / down (manual)'],[', / .','Brake bias'],['H','Traction control'],['B','ABS'],['C','Camera'],['Space','Look behind'],['Q','Detail']]
+      +[['W / ↑','Throttle'],['S / ↓','Brake · hold to reverse'],['A D / ← →','Steer'],['T','Steering aids'],['C','Camera'],['Space','Look behind'],['Q','Detail'],['V','Free look']]
        .map(([k,v])=>'<div><kbd>'+k+'</kbd><span>'+v+'</span></div>').join('')
       +'</div><div class="set-keys pad">'
-      +[['R2','Throttle'],['L2','Brake · reverse'],['Left stick','Steer'],['R1 / L1','Shift (manual) · menu tabs'],['Right stick back','Look behind'],['Cross / A','Select']]
+      +[['R2','Throttle'],['L2','Brake · reverse'],['Left stick','Steer'],['R1 / L1','Menu tabs'],['Right stick back','Look behind'],['Cross / A','Select']]
        .map(([k,v])=>'<div><kbd>'+k+'</kbd><span>'+v+'</span></div>').join('')+'</div>';
   if(kind==='wheelstatus'){
     const b=WheelInput.parse(GameSettings.get('wheelBind'));
@@ -18406,7 +18228,7 @@ function setCustomHTML(kind){
       +'</span></div>'+(b?'<button type="button" class="set-btn ghost" id="wheel-clear">Clear</button>':'')+'</div>';
   }
   if(kind==='wizard') return '<div class="set-wiz'+(WIZ.on?' on':'')+'" id="set-wiz"><div class="wz-msg" id="wz-msg">'
-      +(WIZ.on?WIZ.msg:'Binding takes five presses: the rim, both pedals and both paddles.')+'</div>'
+      +(WIZ.on?WIZ.msg:'Binding takes three moves: turn the rim, press the throttle, press the brake.')+'</div>'
       +'<div class="wz-row"><button type="button" class="set-btn" id="wiz-go">'+(WIZ.on?'Cancel':'Bind wheel')+'</button>'
       +(WIZ.on?'<button type="button" class="set-btn ghost" id="wiz-skip">Skip this step</button>':'')+'</div></div>';
   if(kind==='music'){
