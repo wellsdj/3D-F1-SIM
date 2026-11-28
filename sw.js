@@ -13,9 +13,9 @@
    always did and every load after it costs nothing. */
 /* Bumped so the revert of the stripped home screen actually reaches people:
    the page is network-first, but the shell list and its cache name are not. */
-const CACHE='player-space-v69';
+const CACHE='player-space-v70';
 const SHELL=[
-  './account.js','./engine-sound.js','./collision-physics.js','./slipstream.js','./career-menu.css','./home-apex.css','./assets/home/hero-red.webp',
+  './account.js','./engine-sound.js','./game-settings.js','./audio-fx.js','./input-wheel.js','./collision-physics.js','./slipstream.js','./career-menu.css','./home-apex.css','./assets/home/hero-red.webp',
   './assets/home/helmet-red.webp',
   './assets/home/race-pitlane.webp',
   './assets/home/garage-bay.webp','./career-season.js','./retirement-route.js','./assets/career/pitlane-hero.png','./assets/career/driver-garage.png',

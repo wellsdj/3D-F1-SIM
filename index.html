@@ -4373,7 +4373,7 @@ function cockpitFromModel(car){
   const wc=box.getCenter(new THREE.Vector3());
   const m=1/car.scale.x;                       // metres to model units
   const local=car.worldToLocal(wc.clone());
-  cam.p=[0, local.y+0.235*m, local.z-0.54*m];
+  cam.p=[0, local.y+0.185*m, local.z-0.58*m];
   cam.m=m;
   cam.wheel=[local.x, local.y, local.z];
 }
@@ -5685,7 +5685,7 @@ const CAMS=[
   /* The cockpit: the driver's eyes, measured off the steering wheel when the
      car loads (cockpitFromModel), so the rim and the halo are in the frame and
      the wheel turns in your hands. p is a placeholder until then. */
-  {id:'cockpit', name:'Cockpit', cockpit:true, p:[0,0.80,-0.35], fov:74, zoom:7, shake:0.85},
+  {id:'cockpit', name:'Cockpit', cockpit:true, p:[0,0.80,-0.35], fov:72, zoom:6, shake:2.4},
   {id:'nose', name:'Nose cam', p:[0,0.94,0.49], fov:70, zoom:10, shake:1.30},
   /* Two chase cameras, not one. The old one sits nine and a half metres back
      and over three metres up -- a long lens on a helicopter, good for seeing
@@ -10955,7 +10955,7 @@ function lockAt(kph, g){
 /* THE PLAYER'S GRIP. The old car went round on rails: about a fifth of the
    cornering grip comes off for you (not for the rivals), which is what makes
    a quick corner something you have to brake for. */
-const PLAYER_GRIP=0.8;
+const PLAYER_GRIP=0.58;
 const _qRoll=new THREE.Quaternion(), _qSteer=new THREE.Quaternion();
 const _AXIS_X=new THREE.Vector3(1,0,0), _AXIS_Y=new THREE.Vector3(0,1,0);
 /* Asymmetric on purpose. Slow on so a flick banks little heading; quick off so
@@ -11398,9 +11398,9 @@ function aiWall(C,dt){return collisionWall(C,dt);}
 /* ==========================================================================
    SPINNING
    ========================================================================== */
-const SPIN_SLACK=0.36;    // how far past the clamp before the back goes
-const SPIN_GAIN=1.7;      // how hard it lets go once it does
-const SPIN_DECAY=2.6;     // and how quickly it settles when you stop asking
+const SPIN_SLACK=0.16;    // how far past the clamp before the back goes
+const SPIN_GAIN=3.0;      // how hard it lets go once it does
+const SPIN_DECAY=1.5;     // and how quickly it settles when you stop asking
 function spinStep(C, v, yawRate, dt){
   const st=C.st, sp=Math.abs(v);
   C.yawSpin=C.yawSpin||0;
@@ -11414,8 +11414,11 @@ function spinStep(C, v, yawRate, dt){
   /* A wheel on the grass while the car is turning: far less to hold with. */
   const offLine=(C.surf&&(C.surf.grass||C.surf.loose))
     ? (C.surf.grassFrac||C.surf.looseFrac||0)*Math.min(1,Math.abs(yawRate)*3.2) : 0;
-  const slack=SPIN_SLACK*wet;
-  const push=Math.max(0, over-slack) + offLine*0.32;
+  /* Power on at the limit eats into what the rear can hold: the throttle
+     shrinks the margin, so too much of it mid-corner steps the back out. */
+  const gas=(C===PLAYER)?clamp(PLAYER.thrIn||0,0,1):0;
+  const slack=SPIN_SLACK*wet*(1-0.6*gas);
+  const push=Math.max(0, over-slack) + offLine*0.7;
   if(push>0) C.yawSpin += Math.sign(want||yawRate||1)*push*SPIN_GAIN*dt;
   else       C.yawSpin *= Math.exp(-SPIN_DECAY*dt);
   /* Catching it: unwinding the lock, or lifting, brings it back. */
@@ -16026,8 +16029,8 @@ function frame(now){
       if(C.cockpit){
         const live=!TTREC.playing && !NET.watching;
         const k=(+SET.get('headMotion'))||0, m=C.m||1;
-        const tx=live?clamp(-(PLAYER._ay||0)*0.0016,-0.05,0.05)*k:0;
-        const tz=live?clamp(-(PLAYER._ax||0)*0.0016,-0.04,0.05)*k:0;
+        const tx=live?clamp(-(PLAYER._ay||0)*0.0028,-0.08,0.08)*k:0;
+        const tz=live?clamp(-(PLAYER._ax||0)*0.0026,-0.06,0.08)*k:0;
         const g=C._g||(C._g={x:0,z:0});
         const a=1-Math.exp(-(dt||0.016)/0.09);
         g.x+=(tx-g.x)*a; g.z+=(tz-g.z)*a;
