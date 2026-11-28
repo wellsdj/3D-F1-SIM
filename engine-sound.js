@@ -163,14 +163,50 @@
   const level=clip===CLIPS.idle?.055:clip===CLIPS.brake?.09:.105;
   return {buffer:out,loop,end,gain:rms>1e-8?Math.min(level/rms,.75/peak):1};
  }
+ /* A small room: decaying stereo noise, darker as it dies, which is what a
+    grandstand and a wall of trees give back to a car going past. */
+ function impulse(ctx,seconds,decay){
+  const rate=ctx.sampleRate,len=Math.max(1,Math.floor(rate*seconds)),buf=ctx.createBuffer(2,len,rate);
+  for(let c=0;c<2;c++){const d=buf.getChannelData(c);let lp=0;
+   for(let i=0;i<len;i++){const t=i/len,a=Math.pow(1-t,decay);const n=Math.random()*2-1;lp+=(n-lp)*(0.55-0.45*t);d[i]=lp*a*(i<rate*.012?i/(rate*.012):1);}}
+  return buf;
+ }
  class Renderer{
   constructor(ctx,buffers){
    this.ctx=ctx;this.buffers=buffers;this.voices=new Set();this.current=null;this.kerbVoice=null;
    this.master=ctx.createGain();this.master.gain.value=.65;
    this.filter=ctx.createBiquadFilter();this.filter.type='highpass';this.filter.frequency.value=55;
    this.limiter=ctx.createDynamicsCompressor();this.limiter.threshold.value=-3;this.limiter.knee.value=2;this.limiter.ratio.value=12;this.limiter.attack.value=.003;this.limiter.release.value=.12;
-   this.master.connect(this.filter);this.filter.connect(this.limiter);this.limiter.connect(ctx.destination);
+   /* WHERE YOU ARE LISTENING FROM.
+      The engine is one recording, heard from wherever the camera is. On the
+      nose the microphone is a metre off a carbon tub and most of the weight
+      of the note is behind you, so the low end goes; from behind the car
+      there is air between you and it, so the top softens, the level falls
+      and a little of the circuit comes back as reverb. The chain:
+        master -> filter -> camHP -> camLP -> (dry + reverb) -> dist -> vol -> limiter */
+   this.camHP=ctx.createBiquadFilter();this.camHP.type='highpass';this.camHP.frequency.value=30;if(this.camHP.Q)this.camHP.Q.value=.6;
+   this.camLow=ctx.createBiquadFilter();this.camLow.type='lowshelf';this.camLow.frequency.value=240;if(this.camLow.gain)this.camLow.gain.value=0;
+   this.camLP=ctx.createBiquadFilter();this.camLP.type='lowpass';this.camLP.frequency.value=20000;if(this.camLP.Q)this.camLP.Q.value=.5;
+   this.dry=ctx.createGain();this.dry.gain.value=1;
+   this.wet=ctx.createGain();this.wet.gain.value=.05;
+   this.dist=ctx.createGain();this.dist.gain.value=1;
+   this.vol=ctx.createGain();this.vol.gain.value=1;
+   this.reverb=null;
+   try{if(ctx.createConvolver){this.reverb=ctx.createConvolver();this.reverb.buffer=impulse(ctx,1.7,2.6);}}catch(e){this.reverb=null;}
+   this.master.connect(this.filter);this.filter.connect(this.camHP);this.camHP.connect(this.camLow);this.camLow.connect(this.camLP);
+   this.camLP.connect(this.dry);this.dry.connect(this.dist);
+   if(this.reverb){this.camLP.connect(this.wet);this.wet.connect(this.reverb);this.reverb.connect(this.dist);}
+   this.dist.connect(this.vol);this.vol.connect(this.limiter);this.limiter.connect(ctx.destination);
   }
+  /* hp: high-pass Hz, low: low-shelf dB, lp: low-pass Hz, wet: reverb send,
+     gain: distance level. Smoothed so a camera cut is a quick blend. */
+  setListener(o,now=this.ctx.currentTime){
+   const tc=o.tc==null?.12:o.tc;
+   const set=(param,v)=>{if(!param||!param.setTargetAtTime||v==null||!isFinite(v))return;param.cancelScheduledValues(now);param.setTargetAtTime(v,now,tc);};
+   set(this.camHP.frequency,o.hp);set(this.camLow.gain,o.low);set(this.camLP.frequency,o.lp);
+   set(this.wet.gain,o.wet);set(this.dist.gain,o.gain);
+  }
+  setVolume(v,now=this.ctx.currentTime){if(!this.vol.gain.setTargetAtTime){this.vol.gain.value=v;return;}this.vol.gain.cancelScheduledValues(now);this.vol.gain.setTargetAtTime(Math.max(0,v),now,.05);}
   setMuted(muted,now=this.ctx.currentTime){
    this.muted=!!muted;
    const target=this.muted?0:.65,current=this.master.gain.value;
@@ -237,7 +273,8 @@
    this.voices.clear();this.current=null;
    if(this.kerbVoice){const v=this.kerbVoice;try{v.source.stop(now);}catch(e){}v.source.disconnect();v.gain.disconnect();this.kerbVoice=null;}
   }
-  dispose(){this.stop();this.master.disconnect();this.filter.disconnect();this.limiter.disconnect();}
+  dispose(){this.stop();this.master.disconnect();this.filter.disconnect();this.limiter.disconnect();
+   for(const n of [this.camHP,this.camLow,this.camLP,this.dry,this.wet,this.dist,this.vol,this.reverb])if(n)try{n.disconnect();}catch(e){}}
  }
  class Player{
   constructor(assets){this.assets=assets;this.context=null;this.renderer=null;this.model=new Model();this.loading=null;this.lastTime=null;this.errors=[];this.muted=false;}
@@ -253,8 +290,12 @@
     catch(e){this.errors.push(name+': '+e.message);console.warn('Engine audio unavailable:',name,e.message);}
    }));
    this.renderer=new Renderer(this.context,buffers);this.renderer.setMuted(this.muted);
+   if(this.listener)this.renderer.setListener(Object.assign({},this.listener,{tc:.01}));
+   if(this.volume!=null)this.renderer.setVolume(this.volume);
   }
   setMuted(muted){this.muted=!!muted;if(this.renderer)this.renderer.setMuted(this.muted);return this.muted;}
+  setListener(o){this.listener=o;if(this.renderer&&this.renderer.setListener)this.renderer.setListener(o);}
+  setVolume(v){this.volume=v;if(this.renderer&&this.renderer.setVolume)this.renderer.setVolume(v);}
   duck(amount,seconds){ return this.renderer?this.renderer.duck(amount,seconds):0; }
   toggleMute(){return this.setMuted(!this.muted);}
   update(input){

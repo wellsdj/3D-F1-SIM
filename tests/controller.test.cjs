@@ -27,7 +27,7 @@ test('the pedals are the triggers, and nothing is bound to coasting',()=>{
 });
 
 test('steering is the left stick sideways, and the right stick looks back',()=>{
-  assert.match(source,/const axis=padAxis\(0\);\s*\n\s*controllerSteer=Math\.abs\(axis\)>\.12\?clamp\(axis,-1,1\):0;/);
+  assert.match(source,/const axis=padAxis\(0\);[\s\S]{0,200}controllerSteer=Math\.abs\(axis\)>dz\?clamp\(Math\.sign\(axis\)\*\(Math\.abs\(axis\)-dz\)\/\(1-dz\),-1,1\):0;/);
   /* Axis 1 -- the left stick pushed forward or back -- is read for menus and
      never for driving. */
   assert.doesNotMatch(source,/controllerSteer=.*padAxis\(1\)/);
@@ -106,10 +106,10 @@ test('moving the cursor picks the nearest thing that way, not the next in the do
 });
 
 test('the settings page tells you the bindings it actually has',()=>{
-  assert.match(source,/<b>R2<\/b> throttle/);
-  assert.match(source,/<b>L2<\/b> brake &amp; reverse/);
-  assert.match(source,/<b>Right stick back<\/b> look behind/);
-  assert.match(source,/<b>L1 \/ R1<\/b> change tab/);
-  assert.match(source,/<b>Cross \/ A<\/b> select/);
+  assert.match(source,/\['R2','Throttle'\]/);
+  assert.match(source,/\['L2','Brake · reverse'\]/);
+  assert.match(source,/\['Right stick back','Look behind'\]/);
+  assert.match(source,/\['R1 \/ L1','Shift \(manual\) · menu tabs'\]/);
+  assert.match(source,/\['Cross \/ A','Select'\]/);
   assert.doesNotMatch(source,/<b>RB \/ R1<\/b> accelerate/);
 });

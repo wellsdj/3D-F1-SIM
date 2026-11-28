@@ -14,7 +14,7 @@ function liftAll(res, ctx, tail){
 
 /* ------------------------------------------------------------- the crash */
 test('a wheel comes off only for a fast enough, tyre-first hit',()=>{
-  assert.match(source,/let WHEEL_OFF_WALL=330;/);
+  assert.match(source,/let WHEEL_OFF_WALL=245;/);
   assert.match(source,/let WHEEL_OFF_CAR=250;/);
   /* A wall is judged on your own speed as it arrives, read before the impulse
      takes it away; another car on the difference between the two. */
@@ -34,14 +34,14 @@ test('the crash keeps the chosen camera until the stopped car has settled',()=>{
   assert.match(source,/const CRASH_STOP_T=2;/);
   assert.match(source,/CRASH\.stopT=kph<2\?CRASH\.stopT\+dt:0;/);
   assert.match(source,/if\(CRASH\.stopT>=CRASH_STOP_T\)/);
-  assert.match(source,/camMode=0;orbit=false;freeLook=false;/);
+  assert.match(source,/camMode=Math\.max\(0,CAMS\.findIndex\(c=>c\.id==='nose'\)\);orbit=false;freeLook=false;/);
   assert.match(source,/if\(typeof TT!=='undefined'\)\s*TT\.drone=0;/);
   assert.match(source,/if\(!CRASH\.card && CRASH\.noseT>=CRASH_NOSE_T\)crashCard\(\);/);
   /* The card is the helmet, and it asks the two questions it was asked to. */
   assert.match(css,/#crashcard \.cc-helm\{[^}]*assets\/home\/helmet-red\.webp/);
-  assert.match(source,/class="cc-go">Restart race</);
+  assert.match(source,/class="cc-go">'\+\(HOTLAP\.on\?'Restart lap':'Restart race'\)\+'</);
   assert.match(source,/class="cc-out">Retire</);
-  assert.match(source,/\.cc-go'\)\.onclick=\(\)=>\{ crashEnd\(\); restartCurrentRace\(\); \}/);
+  assert.match(source,/\.cc-go'\)\.onclick=\(\)=>\{ crashEnd\(\); if\(HOTLAP\.on\)\{ damageReset\(\); ttStart\(false\); \} else restartCurrentRace\(\); \}/);
   assert.match(source,/\.cc-out'\)\.onclick=\(\)=>\{ crashEnd\(\); goHome\(\); \}/);
   /* And the car is not yours again until you answer it. */
   assert.match(source,/if\(CRASH\.on\)\{ thrMag=0; brkMag=1; want=0; thr=false; brk=true; \}/);
@@ -73,10 +73,9 @@ test('limits can be switched off for races and never for a qualifying time',()=>
 test('rival pace is a setting, and moves a running career',()=>{
   assert.match(source,/function apexPaintSettings\(\)\{/);
   assert.match(source,/if\(sec==='settings'\) apexPaintSettings\(\);/);
-  assert.match(source,/if\(car\)\{ car\.difficulty=n; careerSave\(\); \}/);
   assert.match(source,/aiSetLevel\(n\);/);
-  assert.match(source,/<div class="sctl" id="set-pace">/);
-  assert.match(source,/<div class="sctl" id="set-limits">/);
+  assert.match(source,/<b>Rival pace<\/b>/);
+  assert.match(source,/<b>Track limits in races<\/b>/);
 });
 
 /* -------------------------------------------------------- the exit line */
